@@ -10,6 +10,6 @@ Static website for **Keep Lifting: Strength Coach**, an iPhone app ("Lift smart,
 - `img/`: app screenshots for the home page (persona Alex, no personal data)
 - App Store badge: not yet; the home page has two `APP STORE PLACEHOLDER` comments to replace when 1.0 is live
 
-Plain HTML and CSS: no build step, no scripts, no cookies, no external resources. Served by GitHub Pages from `main` at the repository root, at https://keepliftingcoach.com.
+Plain HTML and CSS plus one small first-party script (`pin.js`, progressive enhancement for the pinned feature sections: no libraries, no network requests, no cookies, no storage). No build step, no external resources. Served by GitHub Pages from `main` at the repository root, at https://keepliftingcoach.com.
 
 To preview locally: `python3 -m http.server` in this folder, then open http://localhost:8000.
