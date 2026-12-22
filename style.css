@@ -72,10 +72,14 @@ header.site {
   backdrop-filter: saturate(180%) blur(20px);
   border-bottom: 1px solid var(--line);
 }
-header.site .brand { color: var(--text); text-decoration: none; font-weight: 600; font-size: 1.05rem; letter-spacing: -0.015em; display: flex; align-items: center; gap: 9px; }
+header.site .brand { white-space: nowrap; color: var(--text); text-decoration: none; font-weight: 600; font-size: 1.05rem; letter-spacing: -0.015em; display: flex; align-items: center; gap: 9px; }
 header.site .brand img { width: 28px; height: 28px; border-radius: 7px; }
 header.site nav { display: flex; gap: 22px; font-size: 0.875rem; }
-header.site nav a { color: var(--muted); text-decoration: none; padding: 8px 0; }
+header.site nav a { color: var(--muted); text-decoration: none; padding: 8px 0; white-space: nowrap; }
+@media (max-width: 419px) {
+  header.site { gap: 12px; }
+  header.site nav { gap: 14px; font-size: 0.8125rem; }
+}
 header.site nav a:hover { color: var(--text); }
 header.site nav a[aria-current="page"] { color: var(--text); font-weight: 600; }
 
@@ -93,6 +97,7 @@ footer.site nav a { color: var(--muted); text-decoration: none; padding: 2px 0; 
 footer.site nav a + a { border-left: 1px solid var(--line); margin-left: 12px; padding-left: 12px; }
 footer.site nav a:hover { color: var(--text); text-decoration: underline; }
 footer.site p { margin: 0; }
+footer.site p + p { margin-top: 6px; }
 
 /* ---------- Text pages (privacy, support, 404) ---------- */
 body:not(.home) main { max-width: 46rem; margin: 0 auto; padding: 8px 20px 72px; }
@@ -107,6 +112,12 @@ body:not(.home) h3 { font-size: 0.8125rem; font-weight: 600; text-transform: upp
 body:not(.home) p, body:not(.home) li { color: var(--text); }
 body:not(.home) li { margin: 0.35em 0; }
 .muted { color: var(--muted) !important; }
+body:not(.home) ol { padding-left: 1.4em; }
+body:not(.home) ol li { padding-left: 0.2em; }
+.toc { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.9375rem; margin: 0 0 8px; padding: 0; list-style: none; }
+.toc li { margin: 0 !important; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0 8px; }
+.actions .cta { font-size: 0.9375rem; padding: 11px 22px; }
 details { border-bottom: 1px solid var(--line); padding: 14px 0; }
 details:first-of-type { border-top: 1px solid var(--line); }
 h3 + details { border-top: 1px solid var(--line); }
@@ -115,6 +126,7 @@ summary::-webkit-details-marker { display: none; }
 summary::after { content: "+"; color: var(--accent); font-weight: 400; font-size: 1.4rem; line-height: 1; transition: transform 0.2s; }
 details[open] summary::after { transform: rotate(45deg); }
 details p { color: var(--muted) !important; margin: 0.6em 0 0.2em; }
+details li { color: var(--muted) !important; }
 
 /* ---------- Home: shared ---------- */
 .home section { padding: clamp(36px, 5vw, 64px) 0; }
@@ -152,6 +164,16 @@ p, li { text-wrap: pretty; }
 .cta.ghost { background: transparent; color: var(--accent); box-shadow: inset 0 0 0 1.5px currentColor; }
 .cta.ghost:hover { background: var(--tint); }
 .cta-sub { color: var(--muted); font-size: 0.9375rem; margin: 14px 0 0; }
+
+/* ---------- App Store badge (Apple's artwork, unaltered; at least 40 px tall, clear space around it) ---------- */
+.badge { display: inline-block; margin: 4px 0; line-height: 0; border-radius: 10px; }
+.badge img { display: block; height: 50px; width: auto; }
+.badge:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+/* Availability note: iPhone only, Watch app included */
+.avail { max-width: 30rem; margin: 12px auto 0; color: var(--muted); font-size: 0.875rem; line-height: 1.45; }
+.avail .glyph { display: inline-block; width: 18px; height: 18px; vertical-align: -4px; margin-right: 4px; }
+.nowrap { white-space: nowrap; }
+.closing .get { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px 20px; margin-top: 4px; }
 
 /* ---------- Device frames: one component for every screenshot ----------
    --w is the frame's full outer width; everything else scales from it. */
@@ -248,6 +270,7 @@ p, li { text-wrap: pretty; }
 .slide .phone { --w: min(40vw, 156px); }
 .slide .pair .phone { --w: min(36vw, 146px); }
 .slide .pair .watch { --w: min(25vw, 100px); }
+.slide .watches .watch { --w: min(32vw, 128px); }
 .slide h3 {
   font-family: var(--font-display);
   font-size: clamp(1.625rem, 2.4vw + 0.8rem, 2.5rem);
@@ -362,6 +385,8 @@ html.js .swipe-hint { display: none; }
   .slide .phone { --w: var(--shot); }
   .slide .pair .phone { --w: calc(var(--shot) * 0.86); }
   .slide .pair .watch { --w: calc(var(--shot) * 0.5); margin-left: calc(var(--shot) * -0.18); margin-bottom: calc(var(--shot) * 0.12); z-index: 1; }
+  .slide .watches { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .slide .watches .watch { --w: calc(var(--shot) * 0.8); }
 }
 
 /* ---------- Wider screens ---------- */
@@ -372,11 +397,13 @@ html.js .swipe-hint { display: none; }
   .home .hero { --pw: 260px; text-align: left; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 40px; padding: 56px max(20px, calc((100% - 980px) / 2)) 64px; background: radial-gradient(40% 60% at 78% 55%, rgba(255, 149, 0, 0.16), transparent 70%), var(--bg); }
   .home .hero .wrap { padding: 0; margin: 0; }
   .hero .promise { margin-left: 0; }
+  .hero .avail { margin-left: 0; }
   .hero-devices { margin-top: 0; padding: 0 24px 0 0; }
   .slide { grid-template-columns: auto 1fr; align-items: center; gap: 56px; padding: 44px 56px; }
   .slide .phone { --w: 230px; }
   .slide .pair .phone { --w: 220px; }
   .slide .pair .watch { --w: 132px; }
+  .slide .watches .watch { --w: 172px; }
   .slide .devices { padding: 0; min-width: 390px; }
   .also .carousel { max-width: 980px; margin: 0 auto; padding: 0 20px; }
   .also .swipe-hint { display: none; }
@@ -393,7 +420,8 @@ html.js .swipe-hint { display: none; }
   .closing-icon { grid-row: 1 / span 2; margin: 0; }
   .closing h2 { margin: 0; font-size: 2.25rem; }
   .closing .lead { margin: 0; max-width: none; }
-  .closing .cta { grid-column: 3; grid-row: 1 / span 2; }
+  .closing .get { grid-column: 3; grid-row: 1 / span 2; flex-direction: column; margin: 0; }
+  .closing .avail { grid-column: 2 / -1; max-width: none; margin: 8px 0 0; }
 }
 
 /* ---------- Reduced motion: the carousels still swipe, but nothing animates on its own
