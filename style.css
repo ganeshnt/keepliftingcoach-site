@@ -117,7 +117,7 @@ details[open] summary::after { transform: rotate(45deg); }
 details p { color: var(--muted) !important; margin: 0.6em 0 0.2em; }
 
 /* ---------- Home: shared ---------- */
-.home section { padding: clamp(48px, 6vw, 72px) 0; }
+.home section { padding: clamp(36px, 5vw, 64px) 0; }
 h1, h2, h3 { text-wrap: balance; }
 p, li { text-wrap: pretty; }
 .home section.alt { background: var(--bg-alt); }
@@ -130,7 +130,7 @@ p, li { text-wrap: pretty; }
 }
 .eyebrow { color: var(--accent); font-weight: 600; font-size: 1rem; letter-spacing: -0.01em; margin: 0 0 8px; }
 .lead { font-size: clamp(1.0625rem, 0.5vw + 0.95rem, 1.25rem); line-height: 1.45; color: var(--muted); margin: 0 0 1.1em; }
-.section-head { text-align: center; margin-bottom: clamp(28px, 4vw, 44px); }
+.section-head { text-align: center; margin-bottom: clamp(18px, 3vw, 36px); }
 .section-head h2 { margin-bottom: 0; }
 .grad {
   background: linear-gradient(100deg, var(--grad-1), var(--grad-2));
@@ -214,11 +214,10 @@ p, li { text-wrap: pretty; }
 .hero-devices .phone { --w: var(--pw); }
 .hero-devices .watch { --w: calc(var(--pw) * 0.54); margin-left: calc(var(--pw) * -0.1); margin-bottom: calc(var(--pw) * 0.2); z-index: 1; }
 
-/* ---------- Horizontal scrollers (feature carousel and "Also in" strip) ----------
-   Baseline (no script, or reduced motion handled further down): plain CSS scroll-snap.
-   Swipe, trackpad, Shift+wheel, or focus the track and use the arrow keys. The next
-   card peeks in and a "Swipe" hint sits under the track. With pin.js running, these
-   sections become pinned scroll sequences instead (see "Pinned sections" below). */
+/* ---------- Swipe carousels ("How it works" and the "Also in" strip) ----------
+   Plain CSS scroll-snap: swipe, trackpad, Shift+wheel. The next card peeks in at the
+   edge. carousel.js adds the dots and arrows under the track (and mouse drag, arrow
+   keys, one nudge); without it a "Swipe" hint shows instead. */
 .carousel { position: relative; }
 .track {
   display: flex; gap: 16px;
@@ -227,7 +226,7 @@ p, li { text-wrap: pretty; }
   scroll-behavior: smooth;
   scrollbar-width: none;
   --gutter: max(20px, calc((100% - 980px) / 2));
-  padding: 8px var(--gutter) 28px;
+  padding: 8px var(--gutter) 22px;
   scroll-padding-inline: var(--gutter);
   margin: 0; list-style: none;
 }
@@ -236,7 +235,6 @@ p, li { text-wrap: pretty; }
 .track > * { flex: none; scroll-snap-align: start; scroll-snap-stop: always; }
 
 /* Feature slides */
-.features .track { anchor-name: --features; }
 .slide {
   width: min(calc(100vw - 52px), 980px);
   background: var(--surface);
@@ -282,17 +280,40 @@ p, li { text-wrap: pretty; }
 .glyph { fill: none; stroke: var(--brand-2); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 @media (prefers-color-scheme: dark) { .glyph { stroke: var(--brand-1); } }
 
-.swipe-hint { margin: -14px 0 0; text-align: center; color: var(--faint); font-size: 0.875rem; font-weight: 500; }
+/* ---------- Carousel controls (added by carousel.js): ‹ dots › under each track ---------- */
+.swipe-hint { margin: -8px 0 0; text-align: center; color: var(--faint); font-size: 0.875rem; font-weight: 500; }
 .swipe-hint span { color: var(--accent); }
-
-/* ---------- Progress dots for the pinned sections (shown only when pinned) ---------- */
-.pin-dots { display: none; justify-content: center; gap: 8px; padding-top: 12px; }
-.pin-dots span {
+html.js .swipe-hint { display: none; }
+.carousel-controls { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: -4px; padding: 0 20px; }
+.carousel.is-static .carousel-controls { display: none; }
+.carousel-controls button { -webkit-appearance: none; appearance: none; margin: 0; border: 0; font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.carousel-controls button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.carousel-controls .arrow {
+  width: 40px; height: 40px; border-radius: 50%; padding: 0;
+  display: grid; place-items: center;
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 8%, var(--surface));
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: opacity 0.2s, background-color 0.2s;
+}
+.carousel-controls .arrow svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.carousel-controls .arrow:hover:not(:disabled) { background: color-mix(in srgb, var(--text) 14%, var(--surface)); }
+.carousel-controls .arrow:disabled { opacity: 0.3; cursor: default; }
+.carousel-controls .dots { display: flex; align-items: center; }
+.carousel-controls .dot { padding: 10px 4px; background: none; border-radius: 8px; }
+.carousel-controls .dot::before {
+  content: ""; display: block;
   width: 8px; height: 8px; border-radius: 4px;
   background: color-mix(in srgb, var(--text) 25%, transparent);
   transition: width 0.25s, background-color 0.25s;
 }
-.pin-dots span.on { width: 24px; background: var(--accent); }
+.carousel-controls .dot[aria-current="true"]::before { width: 24px; background: var(--accent); }
+@media (hover: hover) and (pointer: fine) {
+  html.js .track { cursor: grab; }
+  html.js .carousel.is-static .track { cursor: auto; }
+}
+.track.dragging { cursor: grabbing; scroll-snap-type: none; scroll-behavior: auto; -webkit-user-select: none; user-select: none; }
+.track.dragging * { pointer-events: none; }
 
 /* ---------- "Also in 1.0" strip ---------- */
 .strip { --gutter: 20px; }
@@ -319,6 +340,30 @@ p, li { text-wrap: pretty; }
 .closing-icon { width: 80px; height: 80px; border-radius: 18px; filter: drop-shadow(0 14px 28px rgba(232, 89, 12, 0.35)); margin-bottom: 16px; }
 .closing .lead { max-width: 32rem; margin-left: auto; margin-right: auto; }
 
+/* ---------- Phones: compact feature cards (shot beside the headline) ---------- */
+@media (max-width: 833px) {
+  .slide {
+    --shot: clamp(96px, 30vw, 150px);
+    grid-template-columns: auto 1fr;
+    grid-template-areas: "dev eye" "dev h3" "dev lead" "pts pts";
+    grid-template-rows: auto auto 1fr auto;
+    gap: 0 16px;
+    padding: 18px 18px 8px;
+    border-radius: 24px;
+  }
+  .slide .copy { display: contents; }
+  .slide .devices { grid-area: dev; align-self: start; padding: 0; justify-content: flex-start; align-items: flex-end; gap: 0; }
+  .slide .eyebrow { grid-area: eye; font-size: 0.875rem; margin: 0 0 4px; }
+  .slide h3 { grid-area: h3; font-size: clamp(1.25rem, 3vw + 0.6rem, 1.625rem); margin: 0 0 6px; }
+  .slide .lead { grid-area: lead; font-size: 0.9375rem; line-height: 1.4; margin: 0; }
+  .slide .points { grid-area: pts; margin-top: 12px; font-size: 0.875rem; line-height: 1.4; }
+  .slide .points li { padding: 7px 0 7px 20px; }
+  .slide .points li::before { top: 0.95em; }
+  .slide .phone { --w: var(--shot); }
+  .slide .pair .phone { --w: calc(var(--shot) * 0.86); }
+  .slide .pair .watch { --w: calc(var(--shot) * 0.5); margin-left: calc(var(--shot) * -0.18); margin-bottom: calc(var(--shot) * 0.12); z-index: 1; }
+}
+
 /* ---------- Wider screens ---------- */
 @media (min-width: 640px) {
   .rules { grid-template-columns: 1fr 1fr; }
@@ -335,7 +380,7 @@ p, li { text-wrap: pretty; }
   .slide .devices { padding: 0; min-width: 390px; }
   .also .carousel { max-width: 980px; margin: 0 auto; padding: 0 20px; }
   .also .swipe-hint { display: none; }
-  .strip { display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 0 8px; overflow: visible; scroll-marker-group: none; }
+  .strip { display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 0 8px; overflow: visible; }
   .tile { width: auto; }
   .tile h3 { min-height: 2.4em; }
   .panel { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 0 56px; text-align: left; align-items: center; }
@@ -351,189 +396,8 @@ p, li { text-wrap: pretty; }
   .closing .cta { grid-column: 3; grid-row: 1 / span 2; }
 }
 
-
-/* ---------- Swipe-mode extras: Chrome's CSS carousel dots and arrows ----------
-   Only in the swipe mode (no script). Pinned sections draw their own dots. */
-@supports selector(::scroll-marker) {
-  html:not(.pin) .track { scroll-marker-group: after; }
-  html:not(.pin) .track::scroll-marker-group { display: flex; justify-content: center; gap: 10px; padding: 0 20px; margin-top: -6px; }
-  .track > *::scroll-marker {
-    content: "" / attr(data-label);
-    width: 8px; height: 8px; border-radius: 4px;
-    background: color-mix(in srgb, var(--text) 25%, transparent);
-    transition: width 0.25s, background-color 0.25s;
-  }
-  .track > *::scroll-marker:target-current { width: 24px; background: var(--accent); }
-  .track > *::scroll-marker:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-  .swipe-hint { display: none; }
-}
-@supports selector(::scroll-button(*)) {
-  html:not(.pin) .features .track::scroll-button(*) {
-    position: absolute; position-anchor: --features;
-    top: anchor(center); translate: 0 -50%;
-    width: 44px; height: 44px; border-radius: 50%; border: 0;
-    display: grid; place-items: center;
-    font: 600 1.5rem/1 var(--font);
-    color: var(--text);
-    background: var(--nav);
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
-    backdrop-filter: saturate(180%) blur(20px);
-    box-shadow: 0 0 0 1px var(--line), 0 6px 18px -8px rgba(0, 0, 0, 0.3);
-    cursor: pointer;
-  }
-  .features .track::scroll-button(*):disabled { opacity: 0; pointer-events: none; }
-  .features .track::scroll-button(*):focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-  .features .track::scroll-button(left) { content: "‹" / "Previous feature"; left: calc(anchor(left) + 16px); }
-  .features .track::scroll-button(right) { content: "›" / "Next feature"; right: calc(anchor(right) + 16px); }
-  @media (max-width: 833px) { html:not(.pin) .features .track::scroll-button(*) { display: none; } }
-}
-
-/* ---------- Pinned sections ----------
-   pin.js adds html.pin unless the visitor prefers reduced motion. Each .pinned section
-   is then tall; its .pin child sticks under the nav for one screen, and while you keep
-   scrolling down the cards move sideways one at a time, then the page carries on.
-   The section's extra height (--n cards x --per) is the vertical scroll the cards use.
-   Motion: CSS scroll-driven animations where supported (Safari 26+, Chrome 115+);
-   pin.js moves the same track itself everywhere else. Content stays in the DOM in
-   reading order; only its position changes. */
-.features { --n: 3; --per: 100vh; }
-.also { --n: 4; --per: 60vh; }
-@supports (height: 100svh) {
-  .features { --per: 100svh; }
-  .also { --per: 60svh; }
-}
-html.pin { --nav-h: 52px; }
-html.pin .pinned {
-  --pin-h: calc(100vh - var(--nav-h));
-  height: calc(var(--pin-h) + var(--n) * var(--per));
-  padding: 0;
-  view-timeline: --pin block;
-  view-timeline-inset: var(--nav-h) 0;
-}
-@supports (height: 100svh) {
-  html.pin .pinned { --pin-h: calc(100svh - var(--nav-h)); }
-}
-html.pin .pin {
-  position: sticky; top: var(--nav-h);
-  height: var(--pin-h);
-  overflow: clip;
-  display: flex; flex-direction: column; justify-content: center;
-  padding: 10px 0 14px;
-  container-type: inline-size;
-  --g: 24px;                                 /* wider than the side gutter on phones: no slivers */
-  --W: min(100cqi - 40px, 980px);            /* card width */
-  --gut: calc((100cqi - var(--W)) / 2);      /* centres each card */
-  --step: calc(var(--W) + var(--g));         /* one card along */
-}
-html.pin .pinned .section-head { margin-bottom: clamp(14px, 3.2vh, 40px); }
-html.pin .pinned .track {
-  overflow: visible;
-  scroll-snap-type: none;
-  gap: var(--g);
-  padding: 4px var(--gut) 6px;
-  will-change: transform;
-}
-html.pin .pinned .track:focus-visible { outline: none; }
-html.pin .pinned .slide, html.pin .pinned .tile { width: var(--W); }
-html.pin .pinned .swipe-hint { display: none; }
-html.pin .pin-dots { display: flex; }
-html.pin .also .pin { --W: min(100cqi - 88px, 320px); }  /* neighbours peek in at the sides */
-
-/* Feature cards while pinned: sized so a whole card fits one screen. */
-@media (max-width: 833px) {
-  html.pin .slide {
-    --shot: clamp(84px, min(29vw, 17vh), 200px);
-    grid-template-columns: auto 1fr;
-    grid-template-areas: "dev eye" "dev h3" "dev lead" "pts pts";
-    grid-template-rows: auto auto 1fr auto;
-    gap: 0 16px;
-    padding: 18px 18px 8px;
-    border-radius: 24px;
-  }
-  html.pin .slide .copy { display: contents; }
-  html.pin .slide .devices { grid-area: dev; align-self: start; padding: 0; justify-content: flex-start; align-items: flex-end; gap: 0; }
-  html.pin .slide .eyebrow { grid-area: eye; font-size: 0.875rem; margin: 0 0 4px; }
-  html.pin .slide h3 { grid-area: h3; font-size: clamp(1.25rem, 3vw + 0.6rem, 1.625rem); margin: 0 0 6px; }
-  html.pin .slide .lead { grid-area: lead; font-size: 0.9375rem; line-height: 1.4; margin: 0; }
-  html.pin .slide .points { grid-area: pts; margin-top: 12px; font-size: 0.875rem; line-height: 1.4; }
-  html.pin .slide .points li { padding: 7px 0 7px 20px; }
-  html.pin .slide .points li::before { top: 0.95em; }
-  html.pin .slide .phone { --w: var(--shot); }
-  html.pin .slide .pair .phone { --w: calc(var(--shot) * 0.86); }
-  html.pin .slide .pair .watch { --w: calc(var(--shot) * 0.5); margin-left: calc(var(--shot) * -0.18); margin-bottom: calc(var(--shot) * 0.12); z-index: 1; }
-  html.pin .also .tile { padding: 24px 22px 26px; }
-}
-/* Short phones (iPhone SE and similar): tighter type so a card still fits one screen. */
-@media (max-width: 833px) and (max-height: 760px) {
-  html.pin .pin { padding: 6px 0 10px; }
-  html.pin .pinned .section-head { margin-bottom: 12px; }
-  html.pin .pinned .section-head .eyebrow { font-size: 0.875rem; margin-bottom: 2px; }
-  html.pin .pinned .section-head h2 { font-size: 1.5rem; }
-  html.pin .slide { --shot: clamp(80px, 23vw, 96px); padding: 14px 14px 4px; gap: 0 14px; }
-  html.pin .slide h3 { font-size: 1.1875rem; margin-bottom: 4px; }
-  html.pin .slide .lead { font-size: 0.875rem; line-height: 1.38; }
-  html.pin .slide .points { margin-top: 10px; font-size: 0.8125rem; line-height: 1.38; }
-  html.pin .slide .points li { padding: 6px 0 6px 18px; }
-  html.pin .pin-dots { padding-top: 8px; }
-}
-@media (min-width: 834px) {
-  html.pin .slide { --shot: min(230px, max(150px, (100vh - 330px) * 0.46)); padding: clamp(28px, 4.5vh, 44px) 56px; }
-  html.pin .slide .phone { --w: var(--shot); }
-  html.pin .slide .pair .phone { --w: calc(var(--shot) * 0.956); }
-  html.pin .slide .pair .watch { --w: calc(var(--shot) * 0.574); }
-  /* "Also in": all four tiles fit side by side on wide screens, so no pinning there. */
-  html.pin .also.pinned { height: auto; padding: clamp(48px, 6vw, 72px) 0; view-timeline: none; }
-  html.pin .also .pin { position: static; height: auto; overflow: visible; display: block; padding: 0; container-type: normal; }
-  html.pin .also .track { padding: 8px 0; transform: none; }
-  html.pin .also .tile { width: auto; }
-  html.pin .also .pin-dots { display: none; }
-}
-
-/* CSS-driven motion: the cards rest, glide to the next, rest again. Each dot lights
-   for its card's share of the same timeline. */
-@supports (animation-timeline: view()) {
-  html.pin .pinned .track {
-    animation-timing-function: linear;
-    animation-fill-mode: both;
-    animation-timeline: --pin;
-    animation-range: contain 0% contain 100%;
-  }
-  html.pin .features .track { animation-name: pin3; }
-  @media (max-width: 833px) { html.pin .also .track { animation-name: pin4; } }
-  html.pin .pin-dots span {
-    transition: none;
-    animation-name: dot-on;
-    animation-timing-function: linear;
-    animation-fill-mode: none;
-    animation-timeline: --pin;
-  }
-  html.pin .features .pin-dots span:nth-child(1) { animation-range: cover 0% contain 30%; }
-  html.pin .features .pin-dots span:nth-child(2) { animation-range: contain 30% contain 70%; }
-  html.pin .features .pin-dots span:nth-child(3) { animation-range: contain 70% cover 100%; }
-  html.pin .also .pin-dots span:nth-child(1) { animation-range: cover 0% contain 22%; }
-  html.pin .also .pin-dots span:nth-child(2) { animation-range: contain 22% contain 50%; }
-  html.pin .also .pin-dots span:nth-child(3) { animation-range: contain 50% contain 78%; }
-  html.pin .also .pin-dots span:nth-child(4) { animation-range: contain 78% cover 100%; }
-  @keyframes pin3 {
-    0%, 20% { transform: translateX(0); animation-timing-function: ease-in-out; }
-    40%, 60% { transform: translateX(calc(-1 * var(--step))); animation-timing-function: ease-in-out; }
-    80%, 100% { transform: translateX(calc(-2 * var(--step))); }
-  }
-  @keyframes pin4 {
-    0%, 16% { transform: translateX(0); animation-timing-function: ease-in-out; }
-    28%, 44% { transform: translateX(calc(-1 * var(--step))); animation-timing-function: ease-in-out; }
-    56%, 72% { transform: translateX(calc(-2 * var(--step))); animation-timing-function: ease-in-out; }
-    84%, 100% { transform: translateX(calc(-3 * var(--step))); }
-  }
-  @keyframes dot-on { from, to { width: 24px; background-color: var(--accent); } }
-}
-
-/* ---------- Reduced motion: no pinning, no sideways movement. The cards simply
-   stack, one after another, as normal content. ---------- */
+/* ---------- Reduced motion: the carousels still swipe, but nothing animates on its own
+   (no smooth scrolling, no nudge; carousel.js checks the same setting). ---------- */
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
-  .track { flex-direction: column; overflow: visible; scroll-snap-type: none; scroll-marker-group: none; gap: 20px; padding: 8px 20px 0; }
-  .slide, .tile { width: auto; max-width: 980px; margin: 0 auto; }
-  .tile { width: 100%; }
-  .swipe-hint, .pin-dots { display: none !important; }
 }
